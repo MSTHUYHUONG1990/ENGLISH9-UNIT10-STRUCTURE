@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English 9 - Unit 10 Structure</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background: linear-gradient(135deg,#36d1dc,#5b86e5);
+}
+.container{
+    max-width:950px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    margin-top:20px;
+}
+h1{text-align:center;color:#2c3e50}
+input{
+    padding:10px;
+    margin:5px;
+    width:45%;
+}
+button{
+    padding:10px 20px;
+    border:none;
+    background:#2c3e50;
+    color:white;
+    border-radius:6px;
+    cursor:pointer;
+}
+button:hover{background:#1a252f}
+.question{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+}
+.correct{color:green}
+.wrong{color:red}
+.result{
+    background:#eef7ff;
+    padding:15px;
+    border-radius:10px;
+}
+table{
+    width:100%;
+    border-collapse: collapse;
+    margin-top:20px;
+}
+th,td{
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:center;
+}
+@media(max-width:600px){
+    input{width:100%}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="startScreen">
+    <h1>English 9 - Unit 10 Structure</h1>
+    <h3>Nhập thông tin</h3>
+    <input id="nameInput" placeholder="Họ tên">
+    <input id="classInput" placeholder="Lớp"><br><br>
+    <button onclick="startQuiz()">Bắt đầu</button>
+</div>
+
+<div class="container" id="quizScreen" style="display:none">
+    <h1>Bài trắc nghiệm</h1>
+    <form id="quizForm"></form>
+    <button onclick="submitQuiz()">Nộp bài</button>
+    <div id="result"></div>
+</div>
+
+<div class="container">
+    <h2>Bảng kết quả</h2>
+    <button onclick="clearTable()">Xóa bảng</button>
+    <table>
+        <thead>
+            <tr>
+                <th>STT</th><th>Họ tên</th><th>Lớp</th>
+                <th>Đúng</th><th>Điểm</th><th>Thời gian</th>
+            </tr>
+        </thead>
+        <tbody id="history"></tbody>
+    </table>
+</div>
+
+<script>
+const nameInput = document.getElementById("nameInput");
+const classInput = document.getElementById("classInput");
+const startScreen = document.getElementById("startScreen");
+const quizScreen = document.getElementById("quizScreen");
+const quizForm = document.getElementById("quizForm");
+const resultDiv = document.getElementById("result");
+const historyTable = document.getElementById("history");
+
+const questions = [
+{q:"be pleased to do sth", a:["vui khi làm gì","bị ép làm","từ chối làm","quên làm"], c:0},
+{q:"look forward to doing sth", a:["mong đợi làm gì","tránh làm","sợ làm","ngừng làm"], c:0},
+{q:"help out", a:["giúp đỡ","từ chối giúp","làm hỏng","bỏ đi"], c:0},
+{q:"be essential for sth", a:["thiết yếu cho","không cần thiết","khó khăn cho","có hại cho"], c:0},
+{q:"be similar to sth", a:["tương tự","khác biệt","đối lập","không liên quan"], c:0},
+{q:"lend a hand to do sth", a:["giúp một tay","tự làm","từ chối giúp","cản trở"], c:0},
+{q:"cut down", a:["chặt xuống","xây dựng","mua thêm","tăng lên"], c:0},
+{q:"cut down on", a:["cắt giảm","tăng mạnh","bắt đầu","dừng lại"], c:0},
+{q:"stop to do sth", a:["dừng lại để làm gì","ngừng hẳn","tiếp tục làm","quên làm"], c:0},
+{q:"stop doing sth", a:["ngừng làm gì","bắt đầu làm","thử làm","cố làm"], c:0},
+{q:"have a discussion about sth", a:["thảo luận về","viết về","tránh nói về","quên về"], c:0},
+{q:"be covered with sth", a:["bị phủ bởi","bị phá hủy","bị bỏ qua","bị làm sạch"], c:0},
+{q:"mark a giant leap", a:["đánh dấu bước tiến lớn","bước lùi","sự thất bại","sự bắt đầu"], c:0},
+{q:"make up", a:["tạo nên","phá hủy","giảm bớt","bỏ đi"], c:0},
+{q:"contribute to sth", a:["đóng góp","ngăn cản","phá hỏng","tránh"], c:0},
+{q:"persuade sb to do sth", a:["thuyết phục ai làm gì","cấm ai","bỏ mặc","đe dọa"], c:0},
+{q:"be home to sth", a:["là nơi sinh sống của","là nơi làm việc","là nơi học","là nơi du lịch"], c:0},
+{q:"breathe in", a:["hít vào","thở ra","chạy nhanh","ngủ"], c:0},
+{q:"breathe out", a:["thở ra","hít vào","ngừng thở","la hét"], c:0},
+{q:"play an important role in sth", a:["đóng vai trò quan trọng","không quan trọng","ít ảnh hưởng","không liên quan"], c:0},
+{q:"raise awareness of sth", a:["nâng cao nhận thức","giảm nhận thức","bỏ qua","che giấu"], c:0}
+];
+
+function startQuiz(){
+    if(!nameInput.value || !classInput.value){
+        alert("Nhập đủ thông tin!");
+        return;
+    }
+    startScreen.style.display="none";
+    quizScreen.style.display="block";
+
+    let html="";
+    questions.forEach((q,i)=>{
+        html+=`<div class="question">
+        <b>Câu ${i+1}: ${q.q} nghĩa là gì?</b><br>
+        ${q.a.map((ans,j)=>
+        `<label><input type="radio" name="q${i}" value="${j}"> ${String.fromCharCode(65+j)}. ${ans}</label><br>`
+        ).join("")}
+        </div>`;
+    });
+    quizForm.innerHTML=html;
+}
+
+function submitQuiz(){
+    let correct=0;
+    let detail="";
+
+    questions.forEach((q,i)=>{
+        let ans=document.querySelector(`input[name=q${i}]:checked`);
+        if(ans && Number(ans.value)===q.c){
+            correct++;
+            detail+=`<div class="correct">Câu ${i+1}: Đúng</div>`;
+        }else{
+            detail+=`<div class="wrong">Câu ${i+1}: Sai (Đáp án đúng: ${q.a[q.c]})</div>`;
+        }
+    });
+
+    let score=(correct/21*10).toFixed(2);
+
+    resultDiv.innerHTML=`
+    <div class="result">
+    <h3>Kết quả</h3>
+    Đúng: ${correct}/21<br>
+    Điểm: ${score}<br><br>
+    ${detail}
+    <br>
+    <button onclick="location.reload()">Làm lại</button>
+    </div>`;
+
+    saveResult(correct,score);
+}
+
+function saveResult(correct,score){
+    let data=JSON.parse(localStorage.getItem("unit10"))||[];
+    data.push({
+        name: nameInput.value,
+        class: classInput.value,
+        correct,
+        score,
+        time:new Date().toLocaleString()
+    });
+    localStorage.setItem("unit10",JSON.stringify(data));
+    renderTable();
+}
+
+function renderTable(){
+    let data=JSON.parse(localStorage.getItem("unit10"))||[];
+    historyTable.innerHTML=data.map((d,i)=>`
+    <tr>
+        <td>${i+1}</td>
+        <td>${d.name}</td>
+        <td>${d.class}</td>
+        <td>${d.correct}</td>
+        <td>${d.score}</td>
+        <td>${d.time}</td>
+    </tr>`).join("");
+}
+
+function clearTable(){
+    localStorage.removeItem("unit10");
+    renderTable();
+}
+
+renderTable();
+</script>
+
+</body>
+</html>
